@@ -66,7 +66,7 @@
           </div>
           <div>
             <h1 class="text-base font-extrabold leading-tight tracking-tight">NutriPeso</h1>
-            <p class="text-[11px] text-emerald-100 font-medium">Rendimento Real • Protótipo PWA</p>
+            <p id="header-greeting" class="text-[11px] text-emerald-100 font-medium">Rendimento Real • Protótipo PWA</p>
           </div>
         </div>
         <button
@@ -481,22 +481,107 @@
           💬 Enviar opinião sobre o protótipo
         </button>
       </section>
+
+      <!-- ========================================================= -->
+      <!-- ABA 5: PERFIL, ÁGUA & EVOLUÇÃO                            -->
+      <!-- ========================================================= -->
+      <section id="tab-perfil" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-gray-900">Meu Perfil & Evolução</h2>
+            <p class="text-xs text-gray-700 font-medium">Dados salvos neste celular</p>
+          </div>
+          <span class="text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 px-2.5 py-1 rounded-full">
+            💾 Auto-save
+          </span>
+        </div>
+
+        <!-- Cadastro Rápido -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wide text-gray-800">1. Seus Dados</h3>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="col-span-2">
+              <label for="profile-name" class="block font-bold text-gray-800 mb-0.5">Como quer ser chamado(a)?</label>
+              <input type="text" id="profile-name" placeholder="Ex: Lucas, Ana..." class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-900" />
+            </div>
+            <div>
+              <label for="profile-age" class="block font-bold text-gray-800 mb-0.5">Idade</label>
+              <input type="number" id="profile-age" min="10" max="120" placeholder="Ex: 24" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-900" />
+            </div>
+            <div>
+              <label for="profile-height" class="block font-bold text-gray-800 mb-0.5">Altura (cm)</label>
+              <input type="number" id="profile-height" min="100" max="250" placeholder="Ex: 175" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-900" />
+            </div>
+            <div class="col-span-2">
+              <label for="profile-weight" class="block font-bold text-gray-800 mb-0.5">Peso atual (kg) — calcula sua meta de água</label>
+              <input type="number" step="0.1" id="profile-weight" min="20" max="300" placeholder="Ex: 75.0" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-900" />
+            </div>
+          </div>
+          <button type="button" id="save-profile-btn" class="w-full bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm py-2.5 rounded-xl transition">
+            Salvar perfil & atualizar metas
+          </button>
+        </div>
+
+        <!-- Hidratação Diária -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wide text-gray-800">2. Água Hoje</h3>
+            <button type="button" id="water-reset-btn" class="text-[11px] font-bold text-red-700 underline">Zerar dia</button>
+          </div>
+          <div class="flex items-end justify-between">
+            <div>
+              <p class="text-2xl font-extrabold text-sky-800"><span id="water-current-val">0</span> <span class="text-sm font-bold text-gray-700">ml</span></p>
+              <p class="text-[11px] font-medium text-gray-700">Meta diária: <strong id="water-goal-val">2.625 ml</strong> (35 ml/kg)</p>
+            </div>
+            <span id="water-pct-badge" class="text-xs font-extrabold bg-sky-100 text-sky-900 px-2.5 py-1 rounded-full">0%</span>
+          </div>
+          <div class="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+            <div id="water-progress-bar" class="h-full bg-sky-600 rounded-full transition-all" style="width: 0%"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-water-add="250" class="water-add-btn py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold active:scale-95 transition">+250 ml</button>
+            <button type="button" data-water-add="500" class="water-add-btn py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold active:scale-95 transition">+500 ml</button>
+            <button type="button" data-water-add="1000" class="water-add-btn py-2.5 rounded-xl bg-sky-800 hover:bg-sky-900 text-white text-xs font-extrabold active:scale-95 transition">+1 L</button>
+          </div>
+        </div>
+
+        <!-- Balança de Evolução -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wide text-gray-800">3. Balança de Evolução</h3>
+            <span id="weight-delta-badge" class="text-[11px] font-bold text-emerald-900 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">Sem registros</span>
+          </div>
+          <p id="weight-reminder" class="hidden text-[11px] font-bold text-amber-900 bg-amber-50 border border-amber-300 rounded-lg px-2.5 py-1.5">
+            ⏰ Já faz 7+ dias desde sua última pesagem! Que tal atualizar hoje?
+          </p>
+          <div class="flex gap-2">
+            <input type="number" step="0.1" id="log-weight-input" min="20" max="300" placeholder="Peso de hoje (kg)" class="flex-1 rounded-xl border border-gray-300 px-3 py-2 text-sm font-bold text-gray-900" />
+            <button type="button" id="log-weight-btn" class="bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold px-4 rounded-xl">
+              Registrar
+            </button>
+          </div>
+          <div id="weight-history-list" class="space-y-1.5 max-h-44 overflow-y-auto pr-0.5"></div>
+        </div>
+      </section>
     </main>
 
     <!-- Navegação Inferior Fixa -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-300 px-2 py-2 flex justify-around z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
-      <button type="button" data-tab="conversao" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-emerald-900 bg-emerald-50 font-bold text-[11px]">
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-300 px-1 py-2 flex justify-around z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+      <button type="button" data-tab="conversao" class="nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-emerald-900 bg-emerald-50 font-bold text-[11px]">
         <span class="text-base" aria-hidden="true">🔄</span><span>Conversão</span>
       </button>
-      <button type="button" data-tab="marmita" class="nav-btn relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-gray-700 font-semibold text-[11px]">
+      <button type="button" data-tab="marmita" class="nav-btn relative flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-gray-700 font-semibold text-[11px]">
         <span class="text-base" aria-hidden="true">🍱</span><span>Marmita</span>
-        <span id="marmita-badge" class="absolute -top-0.5 right-1 bg-emerald-800 text-white text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center">3</span>
+        <span id="marmita-badge" class="absolute -top-0.5 right-0.5 bg-emerald-800 text-white text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center">3</span>
       </button>
-      <button type="button" data-tab="etiqueta" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-gray-700 font-semibold text-[11px]">
+      <button type="button" data-tab="etiqueta" class="nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-gray-700 font-semibold text-[11px]">
         <span class="text-base" aria-hidden="true">🏷️</span><span>Etiqueta</span>
       </button>
-      <button type="button" data-tab="clinico" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-gray-700 font-semibold text-[11px]">
+      <button type="button" data-tab="clinico" class="nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-gray-700 font-semibold text-[11px]">
         <span class="text-base" aria-hidden="true">🩺</span><span>Clínico</span>
+      </button>
+      <button type="button" data-tab="perfil" class="nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-gray-700 font-semibold text-[11px]">
+        <span class="text-base" aria-hidden="true">👤</span><span>Perfil</span>
       </button>
     </nav>
 
@@ -583,8 +668,92 @@
           { uid: 2, foodId: 'arroz', methodId: 'cozido', rawG: 60 },
           { uid: 3, foodId: 'brocolis', methodId: 'cozido', rawG: 80 }
         ],
-        nextUid: 4
+        nextUid: 4,
+        profile: { name: '', age: '', height: '', weight: 75 },
+        waterMl: 0,
+        weightHistory: []
       };
+
+      var STORAGE_KEY = 'nutripeso_user_data_v1';
+
+      function loadUserData() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var saved = JSON.parse(raw);
+          if (saved.profile) state.profile = saved.profile;
+          if (typeof saved.waterMl === 'number') state.waterMl = saved.waterMl;
+          if (Array.isArray(saved.weightHistory)) state.weightHistory = saved.weightHistory;
+        } catch (e) { /* ignore storage errors */ }
+      }
+
+      function saveUserData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            profile: state.profile,
+            waterMl: state.waterMl,
+            weightHistory: state.weightHistory
+          }));
+        } catch (e) { /* ignore storage errors */ }
+      }
+
+      function updateHeaderGreeting() {
+        var el = document.getElementById('header-greeting');
+        if (!el) return;
+        el.textContent = state.profile.name
+          ? 'Olá, ' + state.profile.name + '! • Rendimento Real'
+          : 'Rendimento Real • Protótipo PWA';
+      }
+
+      function renderPerfil() {
+        var p = state.profile;
+        document.getElementById('profile-name').value = p.name || '';
+        document.getElementById('profile-age').value = p.age || '';
+        document.getElementById('profile-height').value = p.height || '';
+        document.getElementById('profile-weight').value = p.weight || '';
+
+        var weightKg = Number(p.weight) || 75;
+        var waterGoal = Math.round(weightKg * 35);
+        var pct = waterGoal > 0 ? Math.round((state.waterMl / waterGoal) * 100) : 0;
+
+        document.getElementById('water-current-val').textContent = state.waterMl.toLocaleString('pt-BR');
+        document.getElementById('water-goal-val').textContent = waterGoal.toLocaleString('pt-BR') + ' ml';
+        document.getElementById('water-pct-badge').textContent = pct + '%';
+        document.getElementById('water-progress-bar').style.width = Math.min(100, pct) + '%';
+
+        var hist = state.weightHistory;
+        var listEl = document.getElementById('weight-history-list');
+        var badgeEl = document.getElementById('weight-delta-badge');
+        var reminderEl = document.getElementById('weight-reminder');
+
+        if (!hist.length) {
+          badgeEl.textContent = 'Sem registros';
+          reminderEl.classList.add('hidden');
+          listEl.innerHTML = '<p class="text-xs text-gray-700 text-center py-2">Registre seu peso acima para acompanhar sua evolução.</p>';
+          return;
+        }
+
+        var first = hist[0].weight;
+        var latest = hist[hist.length - 1];
+        var delta = latest.weight - first;
+        badgeEl.textContent = (delta > 0 ? '+' : '') + fmtNum(delta, 1) + ' kg';
+
+        var daysSince = (Date.now() - latest.ts) / (1000 * 60 * 60 * 24);
+        reminderEl.classList.toggle('hidden', daysSince < 7);
+
+        var html = '';
+        for (var i = hist.length - 1; i >= 0; i--) {
+          var item = hist[i];
+          var d = new Date(item.ts);
+          var dateStr = d.toLocaleDateString('pt-BR');
+          html += ''
+            + '<div class="flex items-center justify-between bg-sage-50 border border-gray-200 rounded-xl px-3 py-1.5 text-xs">'
+            + '<span class="font-semibold text-gray-700">' + dateStr + '</span>'
+            + '<strong class="font-extrabold text-gray-900">' + fmtNum(item.weight, 1) + ' kg</strong>'
+            + '</div>';
+        }
+        listEl.innerHTML = html;
+      }
 
       function findFoodById(id) {
         for (var i = 0; i < FOODS.length; i++) {
@@ -621,7 +790,7 @@
 
       function switchTab(tabId) {
         state.activeTab = tabId;
-        var tabs = ['conversao', 'marmita', 'etiqueta', 'clinico'];
+        var tabs = ['conversao', 'marmita', 'etiqueta', 'clinico', 'perfil'];
         for (var i = 0; i < tabs.length; i++) {
           var sec = document.getElementById('tab-' + tabs[i]);
           if (sec) sec.classList.toggle('hidden', tabs[i] !== tabId);
@@ -631,11 +800,12 @@
           var b = navBtns[j];
           var active = b.getAttribute('data-tab') === tabId;
           b.className = active
-            ? 'nav-btn relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-emerald-900 bg-emerald-50 font-bold text-[11px]'
-            : 'nav-btn relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-gray-700 font-semibold text-[11px]';
+            ? 'nav-btn relative flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-emerald-900 bg-emerald-50 font-bold text-[11px]'
+            : 'nav-btn relative flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-gray-700 font-semibold text-[11px]';
         }
         if (tabId === 'marmita') renderMarmita();
         if (tabId === 'etiqueta') renderEtiqueta();
+        if (tabId === 'perfil') renderPerfil();
       }
 
       function renderFoodGrid() {
@@ -1109,10 +1279,55 @@
           modal.classList.add('hidden');
           showToast('Obrigado pelo feedback! (Simulação)');
         });
+
+        // Perfil, Água & Balança de Evolução
+        document.getElementById('save-profile-btn').addEventListener('click', function () {
+          state.profile = {
+            name: document.getElementById('profile-name').value.trim(),
+            age: Number(document.getElementById('profile-age').value) || '',
+            height: Number(document.getElementById('profile-height').value) || '',
+            weight: Number(document.getElementById('profile-weight').value) || 75
+          };
+          saveUserData();
+          updateHeaderGreeting();
+          renderPerfil();
+          showToast('Perfil e meta de água atualizados!');
+        });
+
+        var waterBtns = document.querySelectorAll('.water-add-btn');
+        for (var w = 0; w < waterBtns.length; w++) {
+          waterBtns[w].addEventListener('click', function () {
+            var add = Number(this.getAttribute('data-water-add')) || 0;
+            state.waterMl += add;
+            saveUserData();
+            renderPerfil();
+            showToast('+' + add + ' ml registrados!');
+          });
+        }
+
+        document.getElementById('water-reset-btn').addEventListener('click', function () {
+          state.waterMl = 0;
+          saveUserData();
+          renderPerfil();
+          showToast('Água do dia zerada.');
+        });
+
+        document.getElementById('log-weight-btn').addEventListener('click', function () {
+          var val = Number(document.getElementById('log-weight-input').value);
+          if (!val || val < 20) return;
+          state.weightHistory.push({ weight: val, ts: Date.now() });
+          state.profile.weight = val;
+          document.getElementById('log-weight-input').value = '';
+          saveUserData();
+          renderPerfil();
+          showToast('Peso de ' + fmtNum(val, 1) + ' kg registrado!');
+        });
       }
 
       function init() {
+        loadUserData();
         bindEvents();
+        updateHeaderGreeting();
         renderFoodGrid();
         renderConversao();
         document.getElementById('marmita-badge').textContent = state.marmita.length;
