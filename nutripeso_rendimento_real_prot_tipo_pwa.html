@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NutriPeso • Rendimento Real</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            emerald: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            sage: {
+              50: '#f4f7f5',
+              100: '#e3ebe6',
+              200: '#c5d6cb',
+              600: '#4a6b56',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f3;
+      color: #1f2937;
+      margin: 0;
+      padding: 0;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #d1fae5;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #059669;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.35);
+      cursor: pointer;
+    }
+
+    .tab-panel {
+      animation: fadeSlideUp 0.2s ease-out;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #toast {
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    @media print {
+      body { background: #ffffff !important; }
+      header, nav, .no-print, #tab-conversao, #tab-lote, #tab-clinico {
+        display: none !important;
+      }
+      #app-shell {
+        max-width: 100% !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #tab-etiqueta {
+        display: block !important;
+        padding: 0 !important;
+      }
+      #printable-label-wrapper {
+        border: 2px solid #000 !important;
+        box-shadow: none !important;
+        margin: 0 auto !important;
+        max-width: 340px !important;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-sage-100/70">
+
+  <!-- Mobile-First App Shell -->
+  <div id="app-shell" class="w-full max-w-md min-h-screen bg-sage-50 shadow-2xl flex flex-col relative pb-24">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-emerald-700 text-white px-4 pt-4 pb-3 shadow-md">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shadow-inner">
+            <i class="fa-solid fa-scale-balanced text-emerald-100 text-lg"></i>
+          </div>
+          <div>
+            <h1 class="text-base font-extrabold leading-tight tracking-tight">NutriPeso</h1>
+            <p class="text-[11px] text-emerald-100 font-medium leading-tight">Rendimento Real • Protótipo PWA</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="open-feedback-top"
+          class="bg-white/15 hover:bg-white/25 active:scale-95 transition text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/25 flex items-center gap-1.5"
+        >
+          <i class="fa-regular fa-comment-dots"></i>
+          <span>Validar</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-4 pt-4 pb-6 space-y-4">
+
+      <!-- ===================================== -->
+      <!-- ABA 1: CONVERSÃO (FATOR DE COCÇÃO)    -->
+      <!-- ===================================== -->
+      <section id="tab-conversao" class="tab-panel space-y-4">
+
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-gray-900">Conversão Real</h2>
+            <p class="text-xs text-gray-500">Base TACO/TBCA (100g cru) × Fator de cocção</p>
+          </div>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+            Cálculo Instantâneo
+          </span>
+        </div>
+
+        <!-- 1. SELECIONE OU DIGITE O ALIMENTO -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-gray-700 uppercase tracking-wide">
+              1. Selecione ou Digite o Alimento
+            </span>
+            <span id="selected-food-badge" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+              🍗 Peito de frango
+            </span>
+          </div>
+
+          <!-- Search Input -->
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+            <input
+              type="text"
+              id="food-search-input"
+              placeholder="Buscar alimento (ex: frango, arroz, brócolis...)"
+              autocomplete="off"
+              class="w-full bg-sage-50 border border-emerald-200 text-gray-900 text-sm font-medium rounded-xl pl-9 pr-9 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+            <button
+              type="button"
+              id="food-search-clear"
+              class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs"
+              aria-label="Limpar busca"
+            >
+              <i class="fa-solid fa-circle-xmark"></i>
+            </button>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div id="category-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button type="button" data-cat="Todos" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white border border-emerald-600">Todos</button>
+            <button type="button" data-cat="Carnes" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-sage-50 text-gray-700 border border-gray-200">🥩 Carnes</button>
+            <button type="button" data-cat="Grãos & Carbs" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-sage-50 text-gray-700 border border-gray-200">🍚 Grãos & Carbs</button>
+            <button type="button" data-cat="Legumes" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-sage-50 text-gray-700 border border-gray-200">🥦 Legumes</button>
+          </div>
+
+          <!-- Visual Food Cards Grid -->
+          <div id="food-cards-grid" class="grid grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-0.5">
+            <!-- Populated immediately by JS -->
+          </div>
+
+          <!-- Base macro pills (100g cru) for selected food -->
+          <div class="pt-2 border-t border-gray-100">
+            <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
+              Tabela Base (100g cru) — <span id="base-info-name" class="text-emerald-700">Peito de frango</span>
+            </p>
+            <div id="food-base-info" class="grid grid-cols-4 gap-2 text-center">
+              <div class="bg-sage-50 rounded-lg py-1.5 px-1">
+                <p class="text-[9px] text-gray-500 font-semibold uppercase">Kcal</p>
+                <p class="text-xs font-extrabold text-gray-900">120</p>
+              </div>
+              <div class="bg-sage-50 rounded-lg py-1.5 px-1">
+                <p class="text-[9px] text-gray-500 font-semibold uppercase">Prot</p>
+                <p class="text-xs font-extrabold text-emerald-700">21,5g</p>
+              </div>
+              <div class="bg-sage-50 rounded-lg py-1.5 px-1">
+                <p class="text-[9px] text-gray-500 font-semibold uppercase">Carb</p>
+                <p class="text-xs font-extrabold text-gray-900">0,0g</p>
+              </div>
+              <div class="bg-sage-50 rounded-lg py-1.5 px-1">
+                <p class="text-[9px] text-gray-500 font-semibold uppercase">Gord</p>
+                <p class="text-xs font-extrabold text-gray-900">2,5g</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Editable Market Price (R$/kg) -->
+          <div class="pt-2.5 border-t border-gray-100 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="food-price-kg-input" class="text-[11px] font-bold text-gray-700 flex items-center gap-1.5">
+                <i class="fa-solid fa-tag text-emerald-600"></i>
+                <span>Preço Pago (R$/kg)</span>
+              </label>
+              <div class="relative w-32">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-700">R$</span>
+                <input
+                  type="number"
+                  id="food-price-kg-input"
+                  inputmode="decimal"
+                  step="0.10"
+                  min="0"
+                  value="22.90"
+                  class="w-full bg-emerald-50/70 border border-emerald-300 rounded-xl pl-8 pr-2.5 py-1.5 text-right text-sm font-extrabold text-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] bg-sage-50 rounded-xl px-3 py-1.5 text-gray-600">
+              <span>Custo deste peso cru: <strong id="conv-raw-cost" class="text-gray-900">R$ 11,45</strong></span>
+              <span>100g pronto: <strong id="conv-cooked-100g-cost" class="text-emerald-700">R$ 3,18</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. MÉTODO DE PREPARO (Pre-rendered for instant visibility on iOS/Safari) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
+          <span class="block text-xs font-bold text-gray-700 uppercase tracking-wide">
+            2. Método de Preparo
+          </span>
+          <div id="method-grid" class="grid grid-cols-3 gap-2">
+            <button type="button" data-method="airfryer" class="method-btn flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl bg-emerald-600 text-white border border-emerald-600 shadow-sm text-[11px] font-bold transition">
+              <i class="fa-solid fa-wind text-sm"></i>
+              <span>Air Fryer</span>
+            </button>
+            <button type="button" data-method="forno" class="method-btn flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl bg-sage-50 text-gray-700 border border-gray-200 text-[11px] font-semibold transition">
+              <i class="fa-solid fa-fire-burner text-sm"></i>
+              <span>Forno</span>
+            </button>
+            <button type="button" data-method="pressao" class="method-btn flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl bg-sage-50 text-gray-700 border border-gray-200 text-[11px] font-semibold transition">
+              <i class="fa-solid fa-gauge-high text-sm"></i>
+              <span>Panela de Pressão</span>
+            </button>
+            <button type="button" data-method="grelhado" class="method-btn flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl bg-sage-50 text-gray-700 border border-gray-200 text-[11px] font-semibold transition">
+              <i class="fa-solid fa-bacon text-sm"></i>
+              <span>Grelhado / Frig.</span>
+            </button>
+            <button type="button" data-method="cozido" class="method-btn flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl bg-sage-50 text-gray-700 border border-gray-200 text-[11px] font-semibold transition col-span-2">
+              <i class="fa-solid fa-droplet text-sm"></i>
+              <span>Cozido na Água</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. PESO CRU (G) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <label for="raw-weight-input" class="text-xs font-bold text-gray-700 uppercase tracking-wide">
+              3. Peso Cru (g)
+            </label>
+            <button
+              type="button"
+              id="toggle-reverse-btn"
+              class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1"
+            >
+              <i class="fa-solid fa-sliders text-[10px]"></i>
+              <span id="toggle-reverse-text">Ajustar Peso Pronto Real</span>
+            </button>
+          </div>
+
+          <div class="relative">
+            <input
+              type="number"
+              id="raw-weight-input"
+              inputmode="decimal"
+              min="1"
+              step="1"
+              value="500"
+              class="w-full bg-sage-50 border border-gray-200 rounded-xl px-4 py-3 text-xl font-extrabold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-gray-400">g</span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" data-quick-weight="100" class="quick-weight-btn py-2 rounded-xl text-xs font-bold bg-sage-50 text-gray-700 border border-gray-200 active:scale-95 transition">100g</button>
+            <button type="button" data-quick-weight="250" class="quick-weight-btn py-2 rounded-xl text-xs font-bold bg-sage-50 text-gray-700 border border-gray-200 active:scale-95 transition">250g</button>
+            <button type="button" data-quick-weight="500" class="quick-weight-btn py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white border border-emerald-600 shadow-sm active:scale-95 transition">500g</button>
+            <button type="button" data-quick-weight="1000" class="quick-weight-btn py-2 rounded-xl text-xs font-bold bg-sage-50 text-gray-700 border border-gray-200 active:scale-95 transition">1000g</button>
+          </div>
+
+          <!-- Reverse Mode -->
+          <div id="reverse-weight-panel" class="hidden pt-2 border-t border-dashed border-emerald-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="real-cooked-input" class="text-xs font-semibold text-emerald-800">
+                Peso Pronto Real na sua cozinha (g)
+              </label>
+              <button type="button" id="reset-factor-btn" class="text-[11px] font-semibold text-gray-500 underline">
+                Usar padrão
+              </button>
+            </div>
+            <div class="relative">
+              <input
+                type="number"
+                id="real-cooked-input"
+                inputmode="decimal"
+                min="1"
+                step="1"
+                class="w-full bg-emerald-50 border border-emerald-300 rounded-xl px-4 py-2.5 text-lg font-extrabold text-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+              <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-600">g pronto</span>
+            </div>
+            <p class="text-[11px] text-emerald-700 leading-snug">
+              <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>
+              Modo inverso ativo: descobrimos o <strong>Fator de Conversão Real</strong> com base no que saiu da sua panela.
+            </p>
+          </div>
+        </div>
+
+        <!-- Primary Result Card -->
+        <div class="bg-gradient-to-br from-emerald-700 to-emerald-900 text-white rounded-2xl p-4 shadow-lg space-y-4">
+          <div class="flex items-start justify-between">
+            <div>
+              <p id="result-weight-label" class="text-xs font-medium text-emerald-200 uppercase tracking-wide">
+                Peso Pronto Estimado
+              </p>
+              <div class="flex items-baseline gap-1.5 mt-0.5">
+                <span id="result-cooked-weight" class="text-4xl font-extrabold tracking-tight">360</span>
+                <span class="text-lg font-bold text-emerald-200">g</span>
+              </div>
+            </div>
+            <div class="text-right bg-white/10 rounded-xl px-3 py-2 border border-white/15">
+              <p class="text-[10px] uppercase tracking-wider text-emerald-200 font-semibold">Fator / Rend.</p>
+              <p id="result-factor" class="text-lg font-extrabold leading-tight">0,72x</p>
+              <p id="result-yield-pct" class="text-[11px] font-semibold text-emerald-200">72%</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between bg-black/20 rounded-xl px-3 py-2 text-xs">
+            <span class="flex items-center gap-1.5 font-medium">
+              <i id="change-icon" class="fa-solid fa-arrow-trend-down text-amber-300"></i>
+              <span id="change-label">Perda por cocção (água)</span>
+            </span>
+            <span id="change-value" class="font-bold text-amber-200">-140g (-28%)</span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2 pt-1 text-center">
+            <div class="bg-white/10 rounded-xl py-2 px-1">
+              <p class="text-[10px] text-emerald-200 font-semibold">Kcal</p>
+              <p id="total-kcal" class="text-sm font-extrabold">600</p>
+            </div>
+            <div class="bg-white/10 rounded-xl py-2 px-1">
+              <p class="text-[10px] text-emerald-200 font-semibold">Prot (g)</p>
+              <p id="total-prot" class="text-sm font-extrabold">107,5</p>
+            </div>
+            <div class="bg-white/10 rounded-xl py-2 px-1">
+              <p class="text-[10px] text-emerald-200 font-semibold">Carb (g)</p>
+              <p id="total-carb" class="text-sm font-extrabold">0,0</p>
+            </div>
+            <div class="bg-white/10 rounded-xl py-2 px-1">
+              <p class="text-[10px] text-emerald-200 font-semibold">Gord (g)</p>
+              <p id="total-fat" class="text-sm font-extrabold">12,5</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comparison: 100g Raw vs 100g Cooked -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-gray-700 uppercase tracking-wide">
+              Por que o peso real importa?
+            </h3>
+            <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+              100g cru vs. 100g pronto
+            </span>
+          </div>
+          <div class="overflow-hidden rounded-xl border border-gray-100">
+            <table class="w-full text-xs">
+              <thead class="bg-sage-50 text-gray-600">
+                <tr>
+                  <th class="text-left py-2 px-3 font-semibold">Nutriente</th>
+                  <th class="text-right py-2 px-3 font-semibold">100g Cru</th>
+                  <th class="text-right py-2 px-3 font-semibold text-emerald-700">100g Pronto</th>
+                </tr>
+              </thead>
+              <tbody id="comparison-tbody" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="grid grid-cols-1 gap-2.5 pt-1">
+          <button
+            type="button"
+            id="add-to-marmita-btn"
+            class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] transition text-white font-extrabold text-sm py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-md"
+          >
+            <i class="fa-solid fa-circle-plus text-base"></i>
+            <span>+ Adicionar à Marmita</span>
+          </button>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              id="send-to-lote-btn"
+              class="bg-white border-2 border-emerald-600 text-emerald-700 hover:bg-emerald-50 active:scale-[0.98] transition font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm"
+            >
+              <i class="fa-solid fa-bowl-food"></i>
+              <span>Ver Marmita</span>
+            </button>
+            <button
+              type="button"
+              id="send-to-label-btn"
+              class="bg-gray-900 hover:bg-gray-800 active:scale-[0.98] transition text-white font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm"
+            >
+              <i class="fa-solid fa-file-invoice"></i>
+              <span>Ver Etiqueta</span>
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ===================================== -->
+      <!-- ABA 2: MARMITA & LOTE                 -->
+      <!-- ===================================== -->
+      <section id="tab-lote" class="tab-panel hidden space-y-4">
+
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-gray-900">Montar Marmita & Lote</h2>
+            <p class="text-xs text-gray-500">Soma de múltiplos alimentos, custos e lista de compras</p>
+          </div>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-sage-200 text-sage-600">
+            Marmita Completa
+          </span>
+        </div>
+
+        <!-- Marmita Ingredients List -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-gray-700 uppercase tracking-wide flex items-center gap-1.5">
+              <i class="fa-solid fa-utensils text-emerald-600"></i>
+              <span>Itens da Marmita</span>
+              <span id="marmita-items-count-pill" class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full">3</span>
+            </h3>
+            <div class="flex items-center gap-2">
+              <button type="button" id="marmita-add-more-btn" class="text-[11px] font-bold text-emerald-700 hover:underline">
+                + Adicionar
+              </button>
+              <button type="button" id="marmita-clear-btn" class="text-[11px] font-semibold text-red-500 hover:underline">
+                Limpar
+              </button>
+            </div>
+          </div>
+          <div id="marmita-items-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Consolidated Nutritional Summary -->
+        <div class="bg-gradient-to-br from-emerald-700 to-emerald-900 text-white rounded-2xl p-4 shadow-md space-y-3">
+          <div class="flex items-center justify-between border-b border-white/15 pb-2.5">
+            <div>
+              <p class="text-[10px] uppercase tracking-wider text-emerald-200 font-semibold">Peso Total da Marmita (Pronto)</p>
+              <p class="text-2xl font-extrabold leading-tight"><span id="marmita-total-weight">0</span> <span class="text-sm font-semibold text-emerald-200">g</span></p>
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] uppercase tracking-wider text-emerald-200 font-semibold">Custo Ingredientes</p>
+              <p id="marmita-total-cost" class="text-xl font-extrabold text-emerald-200">R$ 0,00</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2 text-center">
+            <div class="bg-white/10 rounded-xl py-2 px-1">
+              <p class="text-[9px] text-emerald-200 font-semibold uppercase">Kcal</p>
+              <p id="marmita-total-kcal" class="text-sm font-extrabold">0</p>
+            </div>
+            <div class="bg-white/10 rounded-xl py-2 px-1">
+              <p class="text-[9px] text-emerald-200 font-semibold uppercase">Prot (g)</p>
+              <p id="marmita-total-prot" class="text-sm font-extrabold">0,0</p>
+            </div>
+            <div class="bg-white/10 rounded-xl py-2 px-1">
+              <p class="text-[9px] text-emerald-200 font-semibold uppercase">Carb (g)</p>
+              <p id="marmita-total-carb" class="text-sm font-extrabold">0,0</p>
+            </div>
+            <div class="bg-white/10 rounded-xl py-2 px-1">
+              <p class="text-[9px] text-emerald-200 font-semibold uppercase">Gord (g)</p>
+              <p id="marmita-total-fat" class="text-sm font-extrabold">0,0</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-emerald-100 bg-black/15 rounded-xl px-3 py-1.5">
+            <span>Fibras: <strong id="marmita-total-fiber">0,0g</strong></span>
+            <span>Sódio: <strong id="marmita-total-sodium">0 mg</strong></span>
+          </div>
+        </div>
+
+        <!-- Batch Size & Packaging Cost -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-4">
+          <div class="space-y-3">
+            <div>
+              <label for="lote-portions" class="block text-[11px] font-semibold text-gray-600 mb-1">
+                Qtd. de Marmitas no Lote
+              </label>
+              <input
+                type="number"
+                id="lote-portions"
+                inputmode="numeric"
+                step="1"
+                min="1"
+                value="10"
+                class="w-full bg-sage-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+
+            <div class="grid grid-cols-4 gap-2">
+              <button type="button" data-batch="5" class="batch-quick-btn py-1.5 rounded-lg text-[11px] font-bold bg-sage-50 border border-gray-200 text-gray-700">5 un</button>
+              <button type="button" data-batch="10" class="batch-quick-btn py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 border border-emerald-600 text-white">10 un</button>
+              <button type="button" data-batch="20" class="batch-quick-btn py-1.5 rounded-lg text-[11px] font-bold bg-sage-50 border border-gray-200 text-gray-700">20 un</button>
+              <button type="button" data-batch="50" class="batch-quick-btn py-1.5 rounded-lg text-[11px] font-bold bg-sage-50 border border-gray-200 text-gray-700">50 un</button>
+            </div>
+
+            <div>
+              <label for="lote-extra-cost" class="block text-[11px] font-semibold text-gray-600 mb-1">
+                Custo de Embalagem + Temperos/Gás por Marmita (R$)
+              </label>
+              <div class="relative">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-500">R$</span>
+                <input
+                  type="number"
+                  id="lote-extra-cost"
+                  inputmode="decimal"
+                  step="0.10"
+                  min="0"
+                  value="2.50"
+                  class="w-full bg-sage-50 border border-gray-200 rounded-xl pl-9 pr-3 py-2.5 text-sm font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-gray-100 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="lote-margin-slider" class="text-xs font-semibold text-gray-700">
+                Margem de Lucro Desejada
+              </label>
+              <span id="lote-margin-display" class="text-sm font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg">
+                120%
+              </span>
+            </div>
+            <input type="range" id="lote-margin-slider" min="50" max="250" step="5" value="120" class="w-full" />
+            <div class="flex justify-between text-[10px] text-gray-400 font-medium">
+              <span>50%</span>
+              <span>150%</span>
+              <span>250%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Editable Prices & Shopping List in RAW Weight -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-bold text-gray-700 uppercase tracking-wide flex items-center gap-1.5">
+              <i class="fa-solid fa-cart-shopping text-emerald-600"></i>
+              <span>Preços & Compras (Cru)</span>
+            </h3>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                id="restore-default-prices-btn"
+                class="text-[10px] font-bold text-gray-500 hover:text-emerald-700 underline"
+              >
+                Restaurar preços padrão
+              </button>
+              <span id="shopping-batch-badge" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">10 un</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-gray-500 leading-snug">
+            Edite o <strong>R$/kg</strong> pago no mercado para atualizar o custo do lote na hora:
+          </p>
+          <div id="shopping-list" class="space-y-2.5"></div>
+          <div class="pt-2 border-t border-gray-100 flex items-center justify-between text-xs">
+            <span class="text-gray-600 font-medium">Custo total do lote (<span id="lote-summary-count">10</span> un):</span>
+            <span id="lote-total-batch-cost" class="font-extrabold text-gray-900">R$ 0,00</span>
+          </div>
+        </div>
+
+        <!-- Financial Highlight -->
+        <div class="bg-gradient-to-br from-gray-900 to-gray-800 text-white rounded-2xl p-4 shadow-lg space-y-3">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <div>
+              <p class="text-[11px] text-gray-300 uppercase tracking-wide font-semibold">Custo Unitário Final</p>
+              <p id="lote-unit-cost" class="text-2xl font-extrabold text-white">R$ 0,00</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[11px] text-emerald-300 uppercase tracking-wide font-semibold">Venda Sugerida</p>
+              <p id="lote-suggested-price" class="text-2xl font-extrabold text-emerald-400">R$ 0,00</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs pt-0.5">
+            <div class="bg-white/5 rounded-xl px-3 py-2">
+              <p class="text-[10px] text-gray-400 uppercase font-semibold">Lucro / Marmita</p>
+              <p id="lote-unit-profit" class="text-sm font-extrabold text-emerald-300">R$ 0,00</p>
+            </div>
+            <div class="bg-white/5 rounded-xl px-3 py-2 text-right">
+              <p class="text-[10px] text-gray-400 uppercase font-semibold">Lucro Total no Lote</p>
+              <p id="lote-total-profit" class="text-sm font-extrabold text-emerald-300">R$ 0,00</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shopping List in RAW Weight -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-gray-700 uppercase tracking-wide flex items-center gap-1.5">
+              <i class="fa-solid fa-cart-shopping text-emerald-600"></i>
+              <span>Lista de Compras (Peso CRU)</span>
+            </h3>
+            <span id="shopping-batch-badge" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">10 marmitas</span>
+          </div>
+          <div id="shopping-list" class="divide-y divide-gray-100 text-xs"></div>
+        </div>
+
+        <!-- Financial Highlight -->
+        <div class="bg-gradient-to-br from-gray-900 to-gray-800 text-white rounded-2xl p-4 shadow-lg space-y-3">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <div>
+              <p class="text-[11px] text-gray-300 uppercase tracking-wide font-semibold">Custo Total / Marmita</p>
+              <p id="lote-unit-cost" class="text-2xl font-extrabold text-white">R$ 0,00</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[11px] text-emerald-300 uppercase tracking-wide font-semibold">Venda Sugerida</p>
+              <p id="lote-suggested-price" class="text-2xl font-extrabold text-emerald-400">R$ 0,00</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-gray-300">Lucro bruto estimado no lote:</span>
+            <span id="lote-total-profit" class="font-extrabold text-emerald-300">R$ 0,00</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="lote-to-label-btn"
+          class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] transition text-white font-bold text-sm py-3.5 rounded-xl flex items-center justify-center gap-2 shadow-md"
+        >
+          <i class="fa-solid fa-tag"></i>
+          <span>Gerar Etiqueta da Marmita Completa</span>
+        </button>
+
+      </section>
+
+      <!-- ===================================== -->
+      <!-- ABA 3: ETIQUETA NUTRICIONAL           -->
+      <!-- ===================================== -->
+      <section id="tab-etiqueta" class="tab-panel hidden space-y-4">
+
+        <div class="no-print flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-gray-900">Etiqueta Consolidada</h2>
+            <p class="text-xs text-gray-500">Soma todos os itens da marmita • Padrão ANVISA</p>
+          </div>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+            PDF / Print
+          </span>
+        </div>
+
+        <div class="no-print bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
+          <div>
+            <label for="label-product-name" class="block text-[11px] font-semibold text-gray-600 mb-1">
+              Nome da Marmita
+            </label>
+            <input
+              type="text"
+              id="label-product-name"
+              value="Frango na Air Fryer com Arroz e Brócolis"
+              class="w-full bg-sage-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+          <div>
+            <label for="label-expiry" class="block text-[11px] font-semibold text-gray-600 mb-1">
+              Validade / Conservação
+            </label>
+            <input
+              type="text"
+              id="label-expiry"
+              value="5 dias refrigerado • 90 dias congelado"
+              class="w-full bg-sage-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+        </div>
+
+        <div id="printable-label-wrapper" class="bg-white rounded-xl p-4 border-2 border-gray-900 shadow-md text-gray-900">
+          <div class="border-b-2 border-gray-900 pb-2 mb-2">
+            <h3 id="preview-product-name" class="text-base font-extrabold uppercase tracking-tight leading-tight">
+              Frango na Air Fryer com Arroz e Brócolis
+            </h3>
+            <p class="text-[10px] font-semibold text-gray-600 mt-0.5">
+              Validade: <span id="preview-expiry">5 dias refrigerado • 90 dias congelado</span> • Peso Líq.: <span id="preview-weight-header">350g</span>
+            </p>
+          </div>
+
+          <div class="border-b-[5px] border-gray-900 pb-1.5 mb-1">
+            <h4 class="text-lg font-black uppercase tracking-tight text-center">
+              Informação Nutricional
+            </h4>
+            <p class="text-[11px] font-semibold text-center leading-tight">
+              Porções por embalagem: 1 marmita
+            </p>
+            <p class="text-[11px] font-bold text-center leading-tight">
+              Porção: <span id="preview-portion-g">350 g</span> (peso pronto total)
+            </p>
+          </div>
+
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="border-b-2 border-gray-900 text-[10px] uppercase">
+                <th class="text-left py-1 font-extrabold"></th>
+                <th class="text-right py-1 font-extrabold">100g</th>
+                <th class="text-right py-1 font-extrabold" id="preview-col-portion">350g</th>
+                <th class="text-right py-1 font-extrabold">%VD*</th>
+              </tr>
+            </thead>
+            <tbody id="label-tbody" class="divide-y divide-gray-400"></tbody>
+          </table>
+
+          <!-- Visual Macro Awareness Bars (% of daily value for everyday consumers) -->
+          <div id="label-macro-bars" class="mt-2.5 pt-2 border-t-2 border-gray-900 space-y-2">
+            <div class="flex items-center justify-between">
+              <p class="text-[10px] font-black uppercase tracking-wide text-gray-900">
+                Quanto isso representa do seu dia?
+              </p>
+              <span class="text-[9px] font-bold text-gray-500">Base 2.000 kcal</span>
+            </div>
+            <div id="label-macro-bars-list" class="space-y-1.5"></div>
+          </div>
+
+          <div class="border-t-2 border-gray-900 mt-2 pt-2">
+            <p class="text-[10px] leading-snug text-gray-800">
+              <strong class="uppercase">Ingredientes:</strong>
+              <span id="preview-ingredients-list"></span>
+            </p>
+          </div>
+
+          <p class="text-[9px] leading-tight text-gray-700 border-t border-gray-400 pt-1.5 mt-1.5">
+            *Percentual de valores diários fornecidos pela porção (base dieta 2.000 kcal). Cálculos consolidados com base no rendimento real de cocção (TACO/TBCA).
+          </p>
+          <div class="flex items-center justify-between text-[9px] font-bold text-gray-500 mt-2 pt-1 border-t border-dashed border-gray-300">
+            <span>Gerado por NutriPeso • Rendimento Real</span>
+            <span id="preview-date">28/12/2026</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="print-label-btn"
+          class="no-print w-full bg-gray-900 hover:bg-gray-800 active:scale-[0.98] transition text-white font-bold text-sm py-3.5 rounded-xl flex items-center justify-center gap-2 shadow-md"
+        >
+          <i class="fa-solid fa-print"></i>
+          <span>Imprimir / Salvar PDF</span>
+        </button>
+
+      </section>
+
+      <!-- ===================================== -->
+      <!-- ABA 4: CLÍNICO (PORTAL B2B / LGPD)    -->
+      <!-- ===================================== -->
+      <section id="tab-clinico" class="tab-panel hidden space-y-4">
+
+        <div class="bg-emerald-900 text-emerald-50 rounded-2xl p-3.5 flex items-center gap-3 shadow-sm">
+          <div class="w-10 h-10 rounded-xl bg-emerald-700/80 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-shield-halved text-emerald-200 text-lg"></i>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+              Ambiente Demonstrativo • Conformidade LGPD
+            </p>
+            <p class="text-xs text-emerald-100 leading-snug mt-0.5">
+              Visão simplificada do Portal B2B para nutricionistas acompanharem a precisão das pesagens dos pacientes.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100">
+            <p class="text-[10px] font-semibold text-gray-500 uppercase">Pacientes</p>
+            <p class="text-xl font-extrabold text-gray-900 mt-0.5">3</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100">
+            <p class="text-[10px] font-semibold text-gray-500 uppercase">Adesão Média</p>
+            <p class="text-xl font-extrabold text-emerald-700 mt-0.5">86%</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100">
+            <p class="text-[10px] font-semibold text-gray-500 uppercase">Precisão</p>
+            <p class="text-xl font-extrabold text-gray-900 mt-0.5">94%</p>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="text-xs font-bold text-gray-600 uppercase tracking-wide px-1">
+            Acompanhamento de Pacientes (Dados Fictícios)
+          </h3>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-sm flex items-center justify-center">AS</div>
+                <div>
+                  <p class="text-sm font-bold text-gray-900">Ana S.</p>
+                  <p class="text-[11px] text-gray-500">Último registro: Hoje, 08:15 • Peito de frango</p>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">92%</span>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-gray-500 font-medium">
+                <span>Adesão dietética semanal</span>
+                <span>Fator real: 0,71x</span>
+              </div>
+              <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full" style="width: 92%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-sage-200 text-sage-600 font-extrabold text-sm flex items-center justify-center">LM</div>
+                <div>
+                  <p class="text-sm font-bold text-gray-900">Lucas M.</p>
+                  <p class="text-[11px] text-gray-500">Último registro: Ontem, 19:40 • Arroz branco</p>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">88%</span>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-gray-500 font-medium">
+                <span>Adesão dietética semanal</span>
+                <span>Fator real: 2,48x</span>
+              </div>
+              <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full" style="width: 88%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-800 font-extrabold text-sm flex items-center justify-center">CR</div>
+                <div>
+                  <p class="text-sm font-bold text-gray-900">Carla R.</p>
+                  <p class="text-[11px] text-gray-500">Último registro: Há 2 dias • Patinho moído</p>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">78%</span>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-gray-500 font-medium">
+                <span>Adesão dietética semanal</span>
+                <span>Fator real: 0,74x</span>
+              </div>
+              <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                <div class="h-full bg-amber-500 rounded-full" style="width: 78%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white rounded-2xl p-4 shadow-md flex flex-col gap-3">
+          <div>
+            <h3 class="text-sm font-extrabold">Você está testando este protótipo!</h3>
+            <p class="text-xs text-emerald-100 mt-0.5 leading-relaxed">
+              Conte o que achou útil, o que faltou ou qualquer objeção que faria você não usar o app.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="open-feedback-clinical"
+            class="bg-white text-emerald-800 hover:bg-emerald-50 active:scale-[0.98] transition font-bold text-xs py-3 rounded-xl shadow-sm flex items-center justify-center gap-2"
+          >
+            <i class="fa-solid fa-star text-amber-400"></i>
+            <span>O que achou dessa ideia?</span>
+          </button>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Bottom Fixed Navigation -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-gray-200 z-40 px-2 py-1.5 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+      <div class="grid grid-cols-4 gap-1">
+        <button type="button" data-tab="conversao" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-700 bg-emerald-50 transition">
+          <i class="fa-solid fa-right-left text-base"></i>
+          <span class="text-[10px] font-bold mt-1">Conversão</span>
+        </button>
+        <button type="button" data-tab="lote" class="nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-xl text-gray-500 hover:text-gray-700 transition">
+          <i class="fa-solid fa-bowl-food text-base"></i>
+          <span id="nav-marmita-badge" class="absolute top-0.5 right-3 min-w-[16px] h-4 px-1 rounded-full bg-emerald-600 text-white text-[9px] font-extrabold flex items-center justify-center shadow-sm">3</span>
+          <span class="text-[10px] font-semibold mt-1">Marmita & Lote</span>
+        </button>
+        <button type="button" data-tab="etiqueta" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-gray-500 hover:text-gray-700 transition">
+          <i class="fa-solid fa-file-invoice text-base"></i>
+          <span class="text-[10px] font-semibold mt-1">Etiqueta</span>
+        </button>
+        <button type="button" data-tab="clinico" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-gray-500 hover:text-gray-700 transition">
+          <i class="fa-solid fa-user-doctor text-base"></i>
+          <span class="text-[10px] font-semibold mt-1">Clínico</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 opacity-0 pointer-events-none translate-y-[-8px] bg-gray-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2">
+      <i class="fa-solid fa-circle-check text-emerald-400"></i>
+      <span id="toast-message">Ação realizada!</span>
+    </div>
+
+    <!-- Validation Feedback Modal -->
+    <div id="feedback-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-gray-900">Validação da Ideia</h3>
+          <button type="button" id="close-feedback-modal" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center hover:bg-gray-200">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div id="feedback-form-view" class="space-y-3">
+          <p class="text-xs text-gray-500">
+            Você usaria o <strong>NutriPeso</strong> no seu dia a dia (dieta, cozinha ou marmitaria)?
+          </p>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-rating="Amei" class="rating-btn py-2 px-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-700">😍 Usaria</button>
+            <button type="button" data-rating="Talvez" class="rating-btn py-2 px-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-700">🤔 Talvez</button>
+            <button type="button" data-rating="Nao" class="rating-btn py-2 px-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-700">😐 Não</button>
+          </div>
+          <textarea
+            id="feedback-text"
+            rows="3"
+            placeholder="Conte o que achou útil ou alguma objeção..."
+            class="w-full bg-sage-50 border border-gray-200 rounded-xl p-3 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
+          ></textarea>
+          <button type="button" id="submit-feedback-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-3 rounded-xl shadow-md">
+            Enviar Feedback (Simulação)
+          </button>
+        </div>
+
+        <div id="feedback-thanks-view" class="hidden text-center py-4 space-y-2">
+          <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-xl">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <h4 class="text-base font-extrabold text-gray-900">Obrigado pela validação!</h4>
+          <p class="text-xs text-gray-500">Seu feedback foi registrado nesta demonstração.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 100% Safari/iOS Compatible Script (ES5/ES6 safe, no optional chaining) -->
+  <script>
+    (function () {
+      var METHODS = [
+        { id: 'airfryer', name: 'Air Fryer' },
+        { id: 'forno', name: 'Forno' },
+        { id: 'pressao', name: 'Panela de Pressão' },
+        { id: 'grelhado', name: 'Grelhado / Frig.' },
+        { id: 'cozido', name: 'Cozido na Água' }
+      ];
+
+      var DEFAULT_FOODS = [
+        // Carnes
+        { id: 'frango', name: 'Peito de frango', category: 'Carnes', emoji: '🍗', kcal: 120, prot: 21.5, carb: 0.0, fat: 2.5, fiber: 0.0, sodium: 55, costPerKg: 22.90, factors: { airfryer: 0.72, forno: 0.74, pressao: 0.68, grelhado: 0.73, cozido: 0.70 } },
+        { id: 'patinho', name: 'Patinho moído', category: 'Carnes', emoji: '🥩', kcal: 133, prot: 21.7, carb: 0.0, fat: 4.5, fiber: 0.0, sodium: 60, costPerKg: 39.90, factors: { airfryer: 0.70, forno: 0.72, pressao: 0.67, grelhado: 0.71, cozido: 0.69 } },
+        { id: 'tilapia', name: 'Filé de tilápia', category: 'Carnes', emoji: '🐟', kcal: 96, prot: 20.1, carb: 0.0, fat: 1.7, fiber: 0.0, sodium: 52, costPerKg: 42.00, factors: { airfryer: 0.76, forno: 0.78, pressao: 0.72, grelhado: 0.75, cozido: 0.74 } },
+        { id: 'ovo', name: 'Ovo de galinha', category: 'Carnes', emoji: '🥚', kcal: 143, prot: 13.0, carb: 1.6, fat: 8.9, fiber: 0.0, sodium: 142, costPerKg: 16.00, factors: { airfryer: 0.90, forno: 0.92, pressao: 0.98, grelhado: 0.88, cozido: 0.98 } },
+        { id: 'lombo', name: 'Lombo suíno', category: 'Carnes', emoji: '🥓', kcal: 147, prot: 21.1, carb: 0.0, fat: 6.4, fiber: 0.0, sodium: 58, costPerKg: 26.90, factors: { airfryer: 0.73, forno: 0.75, pressao: 0.69, grelhado: 0.72, cozido: 0.70 } },
+
+        // Grãos & Carbs
+        { id: 'arroz', name: 'Arroz branco', category: 'Grãos & Carbs', emoji: '🍚', kcal: 358, prot: 7.2, carb: 78.8, fat: 0.3, fiber: 1.6, sodium: 5, costPerKg: 6.50, factors: { airfryer: 0.90, forno: 1.80, pressao: 2.55, grelhado: 1.00, cozido: 2.45 } },
+        { id: 'arroz_integral', name: 'Arroz integral', category: 'Grãos & Carbs', emoji: '🌾', kcal: 360, prot: 7.3, carb: 77.5, fat: 1.9, fiber: 4.8, sodium: 5, costPerKg: 8.90, factors: { airfryer: 0.90, forno: 1.85, pressao: 2.40, grelhado: 1.00, cozido: 2.35 } },
+        { id: 'feijao', name: 'Feijão carioca', category: 'Grãos & Carbs', emoji: '🫘', kcal: 329, prot: 20.0, carb: 61.2, fat: 1.3, fiber: 18.4, sodium: 2, costPerKg: 8.50, factors: { airfryer: 0.95, forno: 1.50, pressao: 2.75, grelhado: 1.00, cozido: 2.60 } },
+        { id: 'batata_doce', name: 'Batata doce', category: 'Grãos & Carbs', emoji: '🍠', kcal: 77, prot: 0.6, carb: 18.4, fat: 0.1, fiber: 2.2, sodium: 9, costPerKg: 7.90, factors: { airfryer: 0.78, forno: 0.75, pressao: 0.95, grelhado: 0.80, cozido: 0.98 } },
+        { id: 'batata_inglesa', name: 'Batata inglesa', category: 'Grãos & Carbs', emoji: '🥔', kcal: 64, prot: 1.8, carb: 14.7, fat: 0.1, fiber: 1.3, sodium: 6, costPerKg: 6.90, factors: { airfryer: 0.72, forno: 0.74, pressao: 0.94, grelhado: 0.78, cozido: 0.96 } },
+        { id: 'macarrao', name: 'Macarrão', category: 'Grãos & Carbs', emoji: '🍝', kcal: 353, prot: 10.5, carb: 73.0, fat: 1.3, fiber: 2.9, sodium: 6, costPerKg: 9.50, factors: { airfryer: 0.90, forno: 1.70, pressao: 2.25, grelhado: 1.00, cozido: 2.20 } },
+
+        // Legumes
+        { id: 'brocolis', name: 'Brócolis', category: 'Legumes', emoji: '🥦', kcal: 25, prot: 3.6, carb: 4.0, fat: 0.3, fiber: 2.9, sodium: 33, costPerKg: 14.00, factors: { airfryer: 0.75, forno: 0.78, pressao: 0.92, grelhado: 0.82, cozido: 1.05 } },
+        { id: 'abobrinha', name: 'Abobrinha', category: 'Legumes', emoji: '🥒', kcal: 19, prot: 1.1, carb: 4.3, fat: 0.1, fiber: 1.4, sodium: 3, costPerKg: 8.50, factors: { airfryer: 0.72, forno: 0.75, pressao: 0.88, grelhado: 0.80, cozido: 0.94 } },
+        { id: 'cenoura', name: 'Cenoura', category: 'Legumes', emoji: '🥕', kcal: 34, prot: 1.3, carb: 7.7, fat: 0.2, fiber: 3.2, sodium: 3, costPerKg: 6.80, factors: { airfryer: 0.76, forno: 0.78, pressao: 0.92, grelhado: 0.84, cozido: 0.96 } },
+        { id: 'chuchu', name: 'Chuchu', category: 'Legumes', emoji: '🥗', kcal: 17, prot: 0.7, carb: 4.1, fat: 0.1, fiber: 1.3, sodium: 2, costPerKg: 5.90, factors: { airfryer: 0.74, forno: 0.76, pressao: 0.90, grelhado: 0.82, cozido: 0.95 } },
+        { id: 'vagem', name: 'Vagem', category: 'Legumes', emoji: '🫛', kcal: 25, prot: 1.8, carb: 5.3, fat: 0.2, fiber: 2.4, sodium: 2, costPerKg: 12.90, factors: { airfryer: 0.76, forno: 0.78, pressao: 0.93, grelhado: 0.83, cozido: 0.98 } },
+        { id: 'couve_flor', name: 'Couve-flor', category: 'Legumes', emoji: '🥬', kcal: 23, prot: 1.9, carb: 4.5, fat: 0.2, fiber: 2.4, sodium: 3, costPerKg: 11.90, factors: { airfryer: 0.74, forno: 0.76, pressao: 0.91, grelhado: 0.80, cozido: 1.02 } }
+      ];
+
+      function cloneDefaultFoods() {
+        var list = [];
+        for (var i = 0; i < DEFAULT_FOODS.length; i++) {
+          var f = DEFAULT_FOODS[i];
+          list.push({
+            id: f.id,
+            name: f.name,
+            category: f.category,
+            emoji: f.emoji,
+            kcal: f.kcal,
+            prot: f.prot,
+            carb: f.carb,
+            fat: f.fat,
+            fiber: f.fiber,
+            sodium: f.sodium,
+            costPerKg: f.costPerKg,
+            defaultCostPerKg: f.costPerKg,
+            factors: {
+              airfryer: f.factors.airfryer,
+              forno: f.factors.forno,
+              pressao: f.factors.pressao,
+              grelhado: f.factors.grelhado,
+              cozido: f.factors.cozido
+            }
+          });
+        }
+        return list;
+      }
+
+      var FOODS = cloneDefaultFoods();
+
+      var DAILY_VALUES = {
+        kcal: 2000,
+        carb: 300,
+        prot: 120,
+        fat: 65,
+        fiber: 25,
+        sodium: 2000
+      };
+
+      function fmtNum(val, decimals) {
+        var d = typeof decimals === 'number' ? decimals : 1;
+        return (Number(val) || 0).toFixed(d).replace('.', ',');
+      }
+
+      function fmtBRL(val) {
+        return 'R$ ' + (Number(val) || 0).toFixed(2).replace('.', ',');
+      }
+
+      function findFoodById(id) {
+        for (var i = 0; i < FOODS.length; i++) {
+          if (FOODS[i].id === id) return FOODS[i];
+        }
+        return FOODS[0];
+      }
+
+      function findMethodById(id) {
+        for (var i = 0; i < METHODS.length; i++) {
+          if (METHODS[i].id === id) return METHODS[i];
+        }
+        return METHODS[0];
+      }
+
+      function normalizeText(str) {
+        return String(str || '').toLowerCase()
+          .replace(/[áàãâä]/g, 'a')
+          .replace(/[éèêë]/g, 'e')
+          .replace(/[íìîï]/g, 'i')
+          .replace(/[óòõôö]/g, 'o')
+          .replace(/[úùûü]/g, 'u')
+          .replace(/ç/g, 'c');
+      }
+
+      function createMarmitaItem(foodId, methodId, rawWeightG, customFactor) {
+        var food = findFoodById(foodId);
+        var method = findMethodById(methodId);
+        var factor = customFactor ? customFactor : (food.factors[methodId] || 1);
+        var cookedWeightG = rawWeightG * factor;
+        var multRaw = rawWeightG / 100;
+        var priceKg = typeof food.costPerKg === 'number' ? food.costPerKg : 15;
+        return {
+          uid: Date.now() + Math.floor(Math.random() * 100000),
+          foodId: food.id,
+          foodName: food.name,
+          emoji: food.emoji || '🍽️',
+          methodId: method.id,
+          methodName: method.name,
+          rawWeightG: rawWeightG,
+          cookedWeightG: cookedWeightG,
+          factor: factor,
+          kcal: food.kcal * multRaw,
+          prot: food.prot * multRaw,
+          carb: food.carb * multRaw,
+          fat: food.fat * multRaw,
+          fiber: (food.fiber || 0) * multRaw,
+          sodium: (food.sodium || 0) * multRaw,
+          costPerKg: priceKg,
+          cost: (rawWeightG / 1000) * priceKg
+        };
+      }
+
+      function syncFoodPriceInMarmita(foodId, newPricePerKg) {
+        var cleanPrice = Math.max(0, Number(newPricePerKg) || 0);
+        var food = findFoodById(foodId);
+        if (food && food.id === foodId) {
+          food.costPerKg = cleanPrice;
+        }
+        for (var i = 0; i < state.marmitaItems.length; i++) {
+          if (state.marmitaItems[i].foodId === foodId) {
+            state.marmitaItems[i].costPerKg = cleanPrice;
+            state.marmitaItems[i].cost = (state.marmitaItems[i].rawWeightG / 1000) * cleanPrice;
+          }
+        }
+      }
+
+      var state = {
+        foodId: 'frango',
+        methodId: 'airfryer',
+        categoryFilter: 'Todos',
+        searchQuery: '',
+        rawWeightG: 500,
+        reverseMode: false,
+        customCookedWeightG: null,
+        marmitaItems: [
+          createMarmitaItem('frango', 'airfryer', 167),
+          createMarmitaItem('arroz', 'cozido', 61),
+          createMarmitaItem('brocolis', 'cozido', 76)
+        ],
+        lotePortions: 10,
+        loteExtraCost: 2.50,
+        loteMarginPct: 120,
+        feedbackRating: null
+      };
+
+      function getCurrentFood() {
+        return findFoodById(state.foodId);
+      }
+
+      function getEffectiveFactor() {
+        var food = getCurrentFood();
+        if (state.reverseMode && state.customCookedWeightG && state.rawWeightG > 0) {
+          return state.customCookedWeightG / state.rawWeightG;
+        }
+        return food.factors[state.methodId] || 1;
+      }
+
+      function getMarmitaTotals() {
+        var acc = { rawWeightG: 0, cookedWeightG: 0, kcal: 0, prot: 0, carb: 0, fat: 0, fiber: 0, sodium: 0, cost: 0 };
+        for (var i = 0; i < state.marmitaItems.length; i++) {
+          var item = state.marmitaItems[i];
+          acc.rawWeightG += item.rawWeightG;
+          acc.cookedWeightG += item.cookedWeightG;
+          acc.kcal += item.kcal;
+          acc.prot += item.prot;
+          acc.carb += item.carb;
+          acc.fat += item.fat;
+          acc.fiber += item.fiber;
+          acc.sodium += item.sodium;
+          acc.cost += item.cost;
+        }
+        return acc;
+      }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        var toast = document.getElementById('toast');
+        document.getElementById('toast-message').textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-[-8px]');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.add('opacity-0', 'translate-y-[-8px]');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2200);
+      }
+
+      function switchTab(tabName) {
+        var panels = document.querySelectorAll('.tab-panel');
+        for (var i = 0; i < panels.length; i++) {
+          panels[i].classList.add('hidden');
+        }
+        var target = document.getElementById('tab-' + tabName);
+        if (target) target.classList.remove('hidden');
+
+        var navBtns = document.querySelectorAll('.nav-btn');
+        for (var j = 0; j < navBtns.length; j++) {
+          var btn = navBtns[j];
+          var isActive = btn.getAttribute('data-tab') === tabName;
+          var label = btn.querySelector('span:last-child');
+          if (isActive) {
+            btn.classList.add('text-emerald-700', 'bg-emerald-50');
+            btn.classList.remove('text-gray-500');
+            if (label) label.classList.add('font-bold');
+          } else {
+            btn.classList.remove('text-emerald-700', 'bg-emerald-50');
+            btn.classList.add('text-gray-500');
+            if (label) label.classList.remove('font-bold');
+          }
+        }
+        window.scrollTo(0, 0);
+        renderAll();
+      }
+
+      // Render food selector cards + custom food button when not found
+      function renderFoodCards() {
+        var q = normalizeText(state.searchQuery).trim();
+        var cat = state.categoryFilter;
+        var filtered = [];
+
+        for (var i = 0; i < FOODS.length; i++) {
+          var f = FOODS[i];
+          var matchCat = (cat === 'Todos' || f.category === cat);
+          var matchQ = (!q || normalizeText(f.name).indexOf(q) !== -1 || normalizeText(f.category).indexOf(q) !== -1);
+          if (matchCat && matchQ) filtered.push(f);
+        }
+
+        // Category pills highlight
+        var catBtns = document.querySelectorAll('.cat-btn');
+        for (var c = 0; c < catBtns.length; c++) {
+          var cb = catBtns[c];
+          var active = cb.getAttribute('data-cat') === cat;
+          cb.className = active
+            ? 'cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white border border-emerald-600'
+            : 'cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-sage-50 text-gray-700 border border-gray-200';
+        }
+
+        var clearBtn = document.getElementById('food-search-clear');
+        if (q.length > 0) clearBtn.classList.remove('hidden');
+        else clearBtn.classList.add('hidden');
+
+        var grid = document.getElementById('food-cards-grid');
+        var html = '';
+
+        for (var k = 0; k < filtered.length; k++) {
+          var item = filtered[k];
+          var isSel = item.id === state.foodId;
+          html += ''
+            + '<button type="button" data-food-id="' + item.id + '" class="food-card text-left p-2.5 rounded-xl border transition flex items-center gap-2 '
+            + (isSel
+              ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+              : 'bg-sage-50 text-gray-800 border-gray-200 hover:border-emerald-400')
+            + '">'
+            + '<span class="text-lg leading-none shrink-0">' + item.emoji + '</span>'
+            + '<span class="min-w-0 flex-1">'
+            + '<span class="block text-[11px] font-bold truncate leading-tight">' + item.name + '</span>'
+            + '<span class="block text-[9px] ' + (isSel ? 'text-emerald-100' : 'text-gray-500') + '">' + item.kcal + ' kcal • P:' + fmtNum(item.prot) + 'g</span>'
+            + '</span>'
+            + '</button>';
+        }
+
+        if (filtered.length === 0 && state.searchQuery.trim().length > 0) {
+          var customLabel = state.searchQuery.trim().replace(/"/g, '');
+          html += ''
+            + '<div class="col-span-2 text-left p-3 bg-sage-50 rounded-xl border border-dashed border-emerald-400 space-y-2.5">'
+            + '<p class="text-[11px] font-bold text-emerald-900">Criar "' + customLabel + '" (opcional preencher preço/macros):</p>'
+            + '<div class="grid grid-cols-2 gap-2">'
+            + '<div><label class="block text-[9px] font-bold text-gray-500 uppercase">Preço Pago (R$/kg)</label><input type="number" id="custom-food-price" inputmode="decimal" step="0.10" min="0" value="18.00" class="w-full bg-white border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-bold text-gray-900" /></div>'
+            + '<div><label class="block text-[9px] font-bold text-gray-500 uppercase">Kcal (100g cru)</label><input type="number" id="custom-food-kcal" inputmode="decimal" step="1" min="0" value="110" class="w-full bg-white border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-bold text-gray-900" /></div>'
+            + '</div>'
+            + '<div class="grid grid-cols-3 gap-1.5">'
+            + '<div><label class="block text-[9px] font-bold text-gray-500 uppercase">Prot (g)</label><input type="number" id="custom-food-prot" inputmode="decimal" step="0.1" min="0" value="10.0" class="w-full bg-white border border-gray-200 rounded-lg px-2 py-1 text-xs font-bold text-gray-900" /></div>'
+            + '<div><label class="block text-[9px] font-bold text-gray-500 uppercase">Carb (g)</label><input type="number" id="custom-food-carb" inputmode="decimal" step="0.1" min="0" value="12.0" class="w-full bg-white border border-gray-200 rounded-lg px-2 py-1 text-xs font-bold text-gray-900" /></div>'
+            + '<div><label class="block text-[9px] font-bold text-gray-500 uppercase">Gord (g)</label><input type="number" id="custom-food-fat" inputmode="decimal" step="0.1" min="0" value="2.5" class="w-full bg-white border border-gray-200 rounded-lg px-2 py-1 text-xs font-bold text-gray-900" /></div>'
+            + '</div>'
+            + '<button type="button" id="add-custom-food-btn" class="w-full bg-emerald-600 text-white text-xs font-bold py-2.5 px-3 rounded-xl shadow-sm active:scale-95 transition">'
+            + '+ Salvar e Usar "' + customLabel + '"'
+            + '</button>'
+            + '</div>';
+        }
+
+        grid.innerHTML = html;
+      }
+
+      function renderConversao() {
+        renderFoodCards();
+
+        var food = getCurrentFood();
+        var factor = getEffectiveFactor();
+        var rawG = Math.max(1, state.rawWeightG || 1);
+        var cookedG = (state.reverseMode && state.customCookedWeightG) ? state.customCookedWeightG : (rawG * factor);
+        var pricePerKg = typeof food.costPerKg === 'number' ? food.costPerKg : 0;
+
+        document.getElementById('selected-food-badge').textContent = food.emoji + ' ' + food.name;
+        document.getElementById('base-info-name').textContent = food.name;
+
+        var priceInput = document.getElementById('food-price-kg-input');
+        if (document.activeElement !== priceInput) {
+          priceInput.value = pricePerKg.toFixed(2);
+        }
+        var rawCost = (rawG / 1000) * pricePerKg;
+        var costPer100gCooked = cookedG > 0 ? (rawCost / cookedG) * 100 : 0;
+        document.getElementById('conv-raw-cost').textContent = fmtBRL(rawCost);
+        document.getElementById('conv-cooked-100g-cost').textContent = fmtBRL(costPer100gCooked);
+
+        // Highlight quick weight buttons
+        var qwBtns = document.querySelectorAll('.quick-weight-btn');
+        for (var j = 0; j < qwBtns.length; j++) {
+          var qb = qwBtns[j];
+          var val = Number(qb.getAttribute('data-quick-weight'));
+          if (val === rawG) {
+            qb.className = 'quick-weight-btn py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white border border-emerald-600 shadow-sm active:scale-95 transition';
+          } else {
+            qb.className = 'quick-weight-btn py-2 rounded-xl text-xs font-bold bg-sage-50 text-gray-700 border border-gray-200 active:scale-95 transition';
+          }
+        }
+
+        document.getElementById('result-weight-label').textContent = state.reverseMode ? 'Peso Pronto Real (Informado)' : 'Peso Pronto Estimado';
+        document.getElementById('result-cooked-weight').textContent = Math.round(cookedG);
+        document.getElementById('result-factor').textContent = fmtNum(factor, 2) + 'x';
+        document.getElementById('result-yield-pct').textContent = Math.round(factor * 100) + '%';
+
+        var diffG = cookedG - rawG;
+        var diffPct = (diffG / rawG) * 100;
+        var changeIcon = document.getElementById('change-icon');
+        var changeLabel = document.getElementById('change-label');
+        var changeValue = document.getElementById('change-value');
+
+        if (diffG < -0.5) {
+          changeIcon.className = 'fa-solid fa-arrow-trend-down text-amber-300';
+          changeLabel.textContent = 'Perda por cocção (água/evaporação)';
+          changeValue.className = 'font-bold text-amber-200';
+          changeValue.textContent = Math.round(diffG) + 'g (' + Math.round(diffPct) + '%)';
+        } else if (diffG > 0.5) {
+          changeIcon.className = 'fa-solid fa-arrow-trend-up text-emerald-300';
+          changeLabel.textContent = 'Ganho por hidratação (absorção)';
+          changeValue.className = 'font-bold text-emerald-200';
+          changeValue.textContent = '+' + Math.round(diffG) + 'g (+' + Math.round(diffPct) + '%)';
+        } else {
+          changeIcon.className = 'fa-solid fa-equals text-gray-200';
+          changeLabel.textContent = 'Peso estável após preparo';
+          changeValue.className = 'font-bold text-gray-100';
+          changeValue.textContent = '0g (0%)';
+        }
+
+        var multRaw = rawG / 100;
+        var totalKcal = food.kcal * multRaw;
+        var totalProt = food.prot * multRaw;
+        var totalCarb = food.carb * multRaw;
+        var totalFat = food.fat * multRaw;
+
+        document.getElementById('total-kcal').textContent = Math.round(totalKcal);
+        document.getElementById('total-prot').textContent = fmtNum(totalProt);
+        document.getElementById('total-carb').textContent = fmtNum(totalCarb);
+        document.getElementById('total-fat').textContent = fmtNum(totalFat);
+
+        var densityRatio = 100 / cookedG;
+        document.getElementById('comparison-tbody').innerHTML = ''
+          + '<tr><td class="py-2 px-3 font-medium text-gray-700">Energia (kcal)</td><td class="py-2 px-3 text-right text-gray-500">' + food.kcal + '</td><td class="py-2 px-3 text-right font-bold text-emerald-700">' + Math.round(totalKcal * densityRatio) + '</td></tr>'
+          + '<tr><td class="py-2 px-3 font-medium text-gray-700">Proteínas (g)</td><td class="py-2 px-3 text-right text-gray-500">' + fmtNum(food.prot) + '</td><td class="py-2 px-3 text-right font-bold text-emerald-700">' + fmtNum(totalProt * densityRatio) + '</td></tr>'
+          + '<tr><td class="py-2 px-3 font-medium text-gray-700">Carboidratos (g)</td><td class="py-2 px-3 text-right text-gray-500">' + fmtNum(food.carb) + '</td><td class="py-2 px-3 text-right font-bold text-emerald-700">' + fmtNum(totalCarb * densityRatio) + '</td></tr>'
+          + '<tr><td class="py-2 px-3 font-medium text-gray-700">Gorduras (g)</td><td class="py-2 px-3 text-right text-gray-500">' + fmtNum(food.fat) + '</td><td class="py-2 px-3 text-right font-bold text-emerald-700">' + fmtNum(totalFat * densityRatio) + '</td></tr>';
+      }
+
+      function renderLote() {
+        var items = state.marmitaItems;
+        var totals = getMarmitaTotals();
+        var portions = Math.max(1, parseInt(state.lotePortions, 10) || 1);
+        var extraCost = Math.max(0, Number(state.loteExtraCost) || 0);
+        var marginPct = Number(state.loteMarginPct) || 100;
+
+        var navBadge = document.getElementById('nav-marmita-badge');
+        navBadge.textContent = items.length;
+        if (items.length === 0) navBadge.classList.add('hidden');
+        else navBadge.classList.remove('hidden');
+
+        document.getElementById('marmita-items-count-pill').textContent = items.length;
+        document.getElementById('shopping-batch-badge').textContent = portions + ' marmita' + (portions > 1 ? 's' : '');
+
+        var listEl = document.getElementById('marmita-items-list');
+        if (items.length === 0) {
+          listEl.innerHTML = '<div class="text-center py-5 text-xs text-gray-400"><i class="fa-solid fa-bowl-food text-2xl mb-1.5 text-gray-300"></i><p>Sua marmita está vazia.</p><p class="mt-0.5">Use a aba <strong>Conversão</strong> para adicionar alimentos.</p></div>';
+        } else {
+          var lhtml = '';
+          for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            lhtml += ''
+              + '<div class="flex items-center justify-between gap-2 bg-sage-50 rounded-xl p-2.5 border border-gray-100">'
+              + '<div class="min-w-0 flex-1">'
+              + '<p class="text-xs font-bold text-gray-900 truncate">' + (it.emoji || '🍽️') + ' ' + it.foodName + '</p>'
+              + '<p class="text-[10px] text-gray-500">' + it.methodName + ' • <strong>' + Math.round(it.cookedWeightG) + 'g pronto</strong> (' + Math.round(it.rawWeightG) + 'g cru)</p>'
+              + '<p class="text-[10px] text-emerald-700 font-semibold mt-0.5">' + Math.round(it.kcal) + ' kcal • P: ' + fmtNum(it.prot) + 'g • C: ' + fmtNum(it.carb) + 'g • G: ' + fmtNum(it.fat) + 'g</p>'
+              + '</div>'
+              + '<div class="text-right shrink-0 flex flex-col items-end gap-1">'
+              + '<span class="text-[11px] font-bold text-gray-700">' + fmtBRL(it.cost) + '</span>'
+              + '<button type="button" data-remove-uid="' + it.uid + '" class="remove-marmita-item text-[10px] text-red-500 hover:text-red-700 font-semibold px-1.5 py-0.5 rounded bg-red-50"><i class="fa-solid fa-trash-can"></i></button>'
+              + '</div>'
+              + '</div>';
+          }
+          listEl.innerHTML = lhtml;
+        }
+
+        document.getElementById('marmita-total-weight').textContent = Math.round(totals.cookedWeightG);
+        document.getElementById('marmita-total-cost').textContent = fmtBRL(totals.cost);
+        document.getElementById('marmita-total-kcal').textContent = Math.round(totals.kcal);
+        document.getElementById('marmita-total-prot').textContent = fmtNum(totals.prot);
+        document.getElementById('marmita-total-carb').textContent = fmtNum(totals.carb);
+        document.getElementById('marmita-total-fat').textContent = fmtNum(totals.fat);
+        document.getElementById('marmita-total-fiber').textContent = fmtNum(totals.fiber) + 'g';
+        document.getElementById('marmita-total-sodium').textContent = Math.round(totals.sodium) + ' mg';
+
+        var bBtns = document.querySelectorAll('.batch-quick-btn');
+        for (var b = 0; b < bBtns.length; b++) {
+          var bval = Number(bBtns[b].getAttribute('data-batch'));
+          bBtns[b].className = bval === portions
+            ? 'batch-quick-btn py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 border border-emerald-600 text-white'
+            : 'batch-quick-btn py-1.5 rounded-lg text-[11px] font-bold bg-sage-50 border border-gray-200 text-gray-700';
+        }
+
+        var shoppingEl = document.getElementById('shopping-list');
+        if (items.length === 0) {
+          shoppingEl.innerHTML = '<p class="py-2 text-gray-400 text-center text-xs">Adicione itens à marmita para editar preços e gerar a lista.</p>';
+        } else {
+          var groupedMap = {};
+          var groupedOrder = [];
+          for (var g = 0; g < items.length; g++) {
+            var itg = items[g];
+            var fKey = itg.foodId;
+            if (!groupedMap[fKey]) {
+              var baseFood = findFoodById(fKey);
+              var unitPriceKg = baseFood && baseFood.id === fKey ? baseFood.costPerKg : itg.costPerKg;
+              groupedMap[fKey] = {
+                foodId: fKey,
+                foodName: itg.foodName,
+                emoji: itg.emoji || '🍽️',
+                unitRawG: 0,
+                pricePerKg: unitPriceKg
+              };
+              groupedOrder.push(fKey);
+            }
+            groupedMap[fKey].unitRawG += itg.rawWeightG;
+          }
+
+          var activeInput = document.activeElement;
+          var activeFoodId = activeInput && activeInput.getAttribute ? activeInput.getAttribute('data-price-food-id') : null;
+          var activeCursor = null;
+          if (activeFoodId && typeof activeInput.selectionStart === 'number') {
+            try { activeCursor = activeInput.selectionStart; } catch (err) {}
+          }
+
+          var shtml = '';
+          for (var idx = 0; idx < groupedOrder.length; idx++) {
+            var grp = groupedMap[groupedOrder[idx]];
+            var unitCost = (grp.unitRawG / 1000) * grp.pricePerKg;
+            var batchRawG = grp.unitRawG * portions;
+            var batchCost = unitCost * portions;
+            var batchWeightLabel = batchRawG >= 1000 ? fmtNum(batchRawG / 1000, 2) + ' kg' : Math.round(batchRawG) + ' g';
+
+            shtml += ''
+              + '<div class="bg-sage-50 rounded-xl p-3 border border-gray-200/80 space-y-2">'
+              + '<div class="flex items-center justify-between gap-2">'
+              + '<div class="min-w-0">'
+              + '<p class="text-xs font-extrabold text-gray-900 truncate">' + grp.emoji + ' ' + grp.foodName + '</p>'
+              + '<p class="text-[10px] text-gray-500">Cru/un: <strong>' + Math.round(grp.unitRawG) + 'g</strong> • Lote: <strong class="text-emerald-700">' + batchWeightLabel + '</strong></p>'
+              + '</div>'
+              + '<div class="text-right shrink-0">'
+              + '<p class="text-[10px] text-gray-500">Subtotal Lote</p>'
+              + '<p class="text-xs font-extrabold text-gray-900">' + fmtBRL(batchCost) + '</p>'
+              + '</div>'
+              + '</div>'
+              + '<div class="flex items-center justify-between gap-2 pt-1.5 border-t border-gray-200/70">'
+              + '<label class="text-[11px] font-semibold text-gray-600">Preço pago (R$/kg):</label>'
+              + '<div class="flex items-center gap-2">'
+              + '<div class="relative w-28">'
+              + '<span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-emerald-700">R$</span>'
+              + '<input type="number" inputmode="decimal" step="0.10" min="0" data-price-food-id="' + grp.foodId + '" value="' + Number(grp.pricePerKg).toFixed(2) + '" class="shopping-price-input w-full bg-white border border-emerald-300 rounded-lg pl-7 pr-2 py-1 text-right text-xs font-extrabold text-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />'
+              + '</div>'
+              + '<span class="text-[10px] font-semibold text-gray-500 w-16 text-right">' + fmtBRL(unitCost) + '/un</span>'
+              + '</div>'
+              + '</div>'
+              + '</div>';
+          }
+          shoppingEl.innerHTML = shtml;
+
+          if (activeFoodId) {
+            var restored = shoppingEl.querySelector('input[data-price-food-id="' + activeFoodId + '"]');
+            if (restored) {
+              restored.focus();
+              if (activeCursor !== null && typeof restored.setSelectionRange === 'function') {
+                try { restored.setSelectionRange(activeCursor, activeCursor); } catch (err) {}
+              }
+            }
+          }
+        }
+
+        var unitTotalCost = totals.cost + extraCost;
+        var totalBatchCost = unitTotalCost * portions;
+        var suggestedPrice = unitTotalCost * (1 + marginPct / 100);
+        var unitProfit = suggestedPrice - unitTotalCost;
+        var totalProfit = unitProfit * portions;
+
+        document.getElementById('lote-summary-count').textContent = portions;
+        document.getElementById('lote-total-batch-cost').textContent = fmtBRL(totalBatchCost);
+        document.getElementById('lote-margin-display').textContent = marginPct + '%';
+        document.getElementById('lote-unit-cost').textContent = fmtBRL(unitTotalCost);
+        document.getElementById('lote-suggested-price').textContent = fmtBRL(suggestedPrice);
+        document.getElementById('lote-unit-profit').textContent = fmtBRL(unitProfit);
+        document.getElementById('lote-total-profit').textContent = fmtBRL(totalProfit);
+      }
+
+      function renderEtiqueta() {
+        var items = state.marmitaItems;
+        var totals = getMarmitaTotals();
+        var ratio100 = totals.cookedWeightG > 0 ? (100 / totals.cookedWeightG) : 0;
+
+        document.getElementById('preview-product-name').textContent = document.getElementById('label-product-name').value || 'Marmita Completa';
+        document.getElementById('preview-expiry').textContent = document.getElementById('label-expiry').value || '5 dias refrigerado';
+        document.getElementById('preview-weight-header').textContent = Math.round(totals.cookedWeightG) + 'g';
+        document.getElementById('preview-portion-g').textContent = Math.round(totals.cookedWeightG) + ' g';
+        document.getElementById('preview-col-portion').textContent = Math.round(totals.cookedWeightG) + 'g';
+        document.getElementById('preview-date').textContent = new Date().toLocaleDateString('pt-BR');
+
+        document.getElementById('label-tbody').innerHTML = ''
+          + '<tr><td class="py-1.5 font-bold">Valor energético (kcal)</td><td class="py-1.5 text-right">' + Math.round(totals.kcal * ratio100) + '</td><td class="py-1.5 text-right font-bold">' + Math.round(totals.kcal) + '</td><td class="py-1.5 text-right font-bold">' + Math.round((totals.kcal / DAILY_VALUES.kcal) * 100) + '%</td></tr>'
+          + '<tr><td class="py-1.5 font-bold">Carboidratos (g)</td><td class="py-1.5 text-right">' + fmtNum(totals.carb * ratio100) + '</td><td class="py-1.5 text-right font-bold">' + fmtNum(totals.carb) + '</td><td class="py-1.5 text-right font-bold">' + Math.round((totals.carb / DAILY_VALUES.carb) * 100) + '%</td></tr>'
+          + '<tr><td class="py-1.5 font-bold">Proteínas (g)</td><td class="py-1.5 text-right">' + fmtNum(totals.prot * ratio100) + '</td><td class="py-1.5 text-right font-bold">' + fmtNum(totals.prot) + '</td><td class="py-1.5 text-right font-bold">' + Math.round((totals.prot / DAILY_VALUES.prot) * 100) + '%</td></tr>'
+          + '<tr><td class="py-1.5 font-bold">Gorduras totais (g)</td><td class="py-1.5 text-right">' + fmtNum(totals.fat * ratio100) + '</td><td class="py-1.5 text-right font-bold">' + fmtNum(totals.fat) + '</td><td class="py-1.5 text-right font-bold">' + Math.round((totals.fat / DAILY_VALUES.fat) * 100) + '%</td></tr>'
+          + '<tr><td class="py-1.5 font-medium">Fibra alimentar (g)</td><td class="py-1.5 text-right">' + fmtNum(totals.fiber * ratio100) + '</td><td class="py-1.5 text-right font-semibold">' + fmtNum(totals.fiber) + '</td><td class="py-1.5 text-right font-semibold">' + Math.round((totals.fiber / DAILY_VALUES.fiber) * 100) + '%</td></tr>'
+          + '<tr><td class="py-1.5 font-medium">Sódio (mg)</td><td class="py-1.5 text-right">' + Math.round(totals.sodium * ratio100) + '</td><td class="py-1.5 text-right font-semibold">' + Math.round(totals.sodium) + '</td><td class="py-1.5 text-right font-semibold">' + Math.round((totals.sodium / DAILY_VALUES.sodium) * 100) + '%</td></tr>';
+
+        // Visual daily macro awareness bars (%VD)
+        var macroBarsEl = document.getElementById('label-macro-bars-list');
+        if (macroBarsEl) {
+          var macroDefs = [
+            { label: 'Calorias', val: Math.round(totals.kcal) + ' kcal', pct: Math.round((totals.kcal / DAILY_VALUES.kcal) * 100), color: 'bg-gray-800', badge: 'text-gray-800 bg-gray-100' },
+            { label: 'Proteínas', val: fmtNum(totals.prot) + 'g', pct: Math.round((totals.prot / DAILY_VALUES.prot) * 100), color: 'bg-emerald-600', badge: 'text-emerald-800 bg-emerald-50' },
+            { label: 'Carboidratos', val: fmtNum(totals.carb) + 'g', pct: Math.round((totals.carb / DAILY_VALUES.carb) * 100), color: 'bg-amber-500', badge: 'text-amber-800 bg-amber-50' },
+            { label: 'Gorduras', val: fmtNum(totals.fat) + 'g', pct: Math.round((totals.fat / DAILY_VALUES.fat) * 100), color: 'bg-rose-500', badge: 'text-rose-800 bg-rose-50' }
+          ];
+          var barsHtml = '';
+          for (var m = 0; m < macroDefs.length; m++) {
+            var md = macroDefs[m];
+            var barWidth = Math.min(100, Math.max(0, md.pct));
+            barsHtml += ''
+              + '<div class="space-y-0.5">'
+              + '<div class="flex items-center justify-between text-[10px]">'
+              + '<span class="font-bold text-gray-800">' + md.label + ' <span class="font-normal text-gray-500">(' + md.val + ')</span></span>'
+              + '<span class="font-extrabold px-1.5 py-0.5 rounded ' + md.badge + '">' + md.pct + '% do dia</span>'
+              + '</div>'
+              + '<div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">'
+              + '<div class="h-full ' + md.color + ' rounded-full transition-all duration-300" style="width: ' + barWidth + '%"></div>'
+              + '</div>'
+              + '</div>';
+          }
+          macroBarsEl.innerHTML = barsHtml;
+        }
+
+        var sorted = items.slice().sort(function (a, b) { return b.cookedWeightG - a.cookedWeightG; });
+        var ingredientsEl = document.getElementById('preview-ingredients-list');
+        if (sorted.length === 0) {
+          ingredientsEl.textContent = 'Nenhum item adicionado à marmita.';
+        } else {
+          var parts = [];
+          for (var i = 0; i < sorted.length; i++) {
+            parts.push(sorted[i].foodName + ' (' + sorted[i].methodName.toLowerCase() + ', ' + Math.round(sorted[i].cookedWeightG) + 'g)');
+          }
+          ingredientsEl.textContent = parts.join(', ') + '.';
+        }
+      }
+
+      function renderAll() {
+        renderConversao();
+        renderLote();
+        renderEtiqueta();
+      }
+
+      function bindEvents() {
+        // Search input
+        var searchInput = document.getElementById('food-search-input');
+        searchInput.addEventListener('input', function (e) {
+          state.searchQuery = e.target.value;
+          renderFoodCards();
+        });
+
+        document.getElementById('food-search-clear').addEventListener('click', function () {
+          state.searchQuery = '';
+          searchInput.value = '';
+          renderFoodCards();
+        });
+
+        // Category pills
+        document.getElementById('category-pills').addEventListener('click', function (e) {
+          var btn = e.target.closest ? e.target.closest('.cat-btn') : null;
+          if (!btn) return;
+          state.categoryFilter = btn.getAttribute('data-cat');
+          renderFoodCards();
+        });
+
+        // Food cards & custom food button (event delegation)
+        document.getElementById('food-cards-grid').addEventListener('click', function (e) {
+          var customBtn = e.target.closest ? e.target.closest('#add-custom-food-btn') : null;
+          if (customBtn) {
+            var name = state.searchQuery.trim();
+            if (!name) return;
+            var customPriceEl = document.getElementById('custom-food-price');
+            var customKcalEl = document.getElementById('custom-food-kcal');
+            var customProtEl = document.getElementById('custom-food-prot');
+            var customCarbEl = document.getElementById('custom-food-carb');
+            var customFatEl = document.getElementById('custom-food-fat');
+
+            var customPrice = customPriceEl ? Math.max(0, parseFloat(customPriceEl.value) || 0) : 18.00;
+            var customKcal = customKcalEl ? Math.max(0, parseFloat(customKcalEl.value) || 0) : 110;
+            var customProt = customProtEl ? Math.max(0, parseFloat(customProtEl.value) || 0) : 10.0;
+            var customCarb = customCarbEl ? Math.max(0, parseFloat(customCarbEl.value) || 0) : 12.0;
+            var customFat = customFatEl ? Math.max(0, parseFloat(customFatEl.value) || 0) : 2.5;
+
+            var newId = 'custom_' + Date.now();
+            FOODS.unshift({
+              id: newId,
+              name: name,
+              category: 'Personalizado',
+              emoji: '🍽️',
+              kcal: customKcal,
+              prot: customProt,
+              carb: customCarb,
+              fat: customFat,
+              fiber: 2.0,
+              sodium: 25,
+              costPerKg: customPrice,
+              defaultCostPerKg: customPrice,
+              factors: { airfryer: 0.78, forno: 0.80, pressao: 0.90, grelhado: 0.78, cozido: 0.95 }
+            });
+            state.foodId = newId;
+            state.searchQuery = '';
+            searchInput.value = '';
+            state.categoryFilter = 'Todos';
+            state.reverseMode = false;
+            state.customCookedWeightG = null;
+            document.getElementById('reverse-weight-panel').classList.add('hidden');
+            renderAll();
+            showToast('"' + name + '" criado (' + fmtBRL(customPrice) + '/kg)!');
+            return;
+          }
+
+          var card = e.target.closest ? e.target.closest('.food-card') : null;
+          if (!card) return;
+          state.foodId = card.getAttribute('data-food-id');
+          state.reverseMode = false;
+          state.customCookedWeightG = null;
+          document.getElementById('reverse-weight-panel').classList.add('hidden');
+          document.getElementById('toggle-reverse-text').textContent = 'Ajustar Peso Pronto Real';
+          renderAll();
+        });
+
+        // Editable price per kg in Conversão tab
+        document.getElementById('food-price-kg-input').addEventListener('input', function (e) {
+          var val = parseFloat(e.target.value);
+          var cleanVal = isNaN(val) ? 0 : Math.max(0, val);
+          syncFoodPriceInMarmita(state.foodId, cleanVal);
+          renderAll();
+        });
+
+        // Method grid
+        document.getElementById('method-grid').addEventListener('click', function (e) {
+          var btn = e.target.closest ? e.target.closest('.method-btn') : null;
+          if (!btn) return;
+          state.methodId = btn.getAttribute('data-method');
+          state.reverseMode = false;
+          state.customCookedWeightG = null;
+          document.getElementById('reverse-weight-panel').classList.add('hidden');
+          document.getElementById('toggle-reverse-text').textContent = 'Ajustar Peso Pronto Real';
+          renderAll();
+        });
+
+        // Raw weight
+        var rawInput = document.getElementById('raw-weight-input');
+        rawInput.addEventListener('input', function (e) {
+          state.rawWeightG = Math.max(1, parseFloat(e.target.value) || 1);
+          renderAll();
+        });
+
+        var qwBtns = document.querySelectorAll('.quick-weight-btn');
+        for (var i = 0; i < qwBtns.length; i++) {
+          qwBtns[i].addEventListener('click', function () {
+            var val = Number(this.getAttribute('data-quick-weight'));
+            state.rawWeightG = val;
+            rawInput.value = val;
+            renderAll();
+          });
+        }
+
+        // Reverse mode
+        var reversePanel = document.getElementById('reverse-weight-panel');
+        var realCookedInput = document.getElementById('real-cooked-input');
+        document.getElementById('toggle-reverse-btn').addEventListener('click', function () {
+          state.reverseMode = !state.reverseMode;
+          if (state.reverseMode) {
+            var est = Math.round(state.rawWeightG * (getCurrentFood().factors[state.methodId] || 1));
+            state.customCookedWeightG = est;
+            realCookedInput.value = est;
+            reversePanel.classList.remove('hidden');
+            document.getElementById('toggle-reverse-text').textContent = 'Fechar ajuste';
+          } else {
+            state.customCookedWeightG = null;
+            reversePanel.classList.add('hidden');
+            document.getElementById('toggle-reverse-text').textContent = 'Ajustar Peso Pronto Real';
+          }
+          renderAll();
+        });
+
+        realCookedInput.addEventListener('input', function (e) {
+          var val = parseFloat(e.target.value);
+          if (val > 0) {
+            state.customCookedWeightG = val;
+            renderAll();
+          }
+        });
+
+        document.getElementById('reset-factor-btn').addEventListener('click', function () {
+          state.reverseMode = false;
+          state.customCookedWeightG = null;
+          reversePanel.classList.add('hidden');
+          document.getElementById('toggle-reverse-text').textContent = 'Ajustar Peso Pronto Real';
+          renderAll();
+        });
+
+        // Add to marmita
+        document.getElementById('add-to-marmita-btn').addEventListener('click', function () {
+          var newItem = createMarmitaItem(state.foodId, state.methodId, state.rawWeightG, getEffectiveFactor());
+          state.marmitaItems.push(newItem);
+          renderAll();
+          showToast(newItem.foodName + ' (' + Math.round(newItem.cookedWeightG) + 'g) adicionado!');
+        });
+
+        document.getElementById('send-to-lote-btn').addEventListener('click', function () { switchTab('lote'); });
+        document.getElementById('send-to-label-btn').addEventListener('click', function () { switchTab('etiqueta'); });
+        document.getElementById('marmita-add-more-btn').addEventListener('click', function () { switchTab('conversao'); });
+
+        document.getElementById('marmita-clear-btn').addEventListener('click', function () {
+          state.marmitaItems = [];
+          renderAll();
+          showToast('Marmita limpa.');
+        });
+
+        document.getElementById('marmita-items-list').addEventListener('click', function (e) {
+          var btn = e.target.closest ? e.target.closest('.remove-marmita-item') : null;
+          if (!btn) return;
+          var uid = Number(btn.getAttribute('data-remove-uid'));
+          var next = [];
+          for (var x = 0; x < state.marmitaItems.length; x++) {
+            if (state.marmitaItems[x].uid !== uid) next.push(state.marmitaItems[x]);
+          }
+          state.marmitaItems = next;
+          renderAll();
+          showToast('Item removido da marmita.');
+        });
+
+        document.getElementById('lote-to-label-btn').addEventListener('click', function () {
+          switchTab('etiqueta');
+          showToast('Etiqueta consolidada pronta!');
+        });
+
+        // Lote controls
+        document.getElementById('lote-portions').addEventListener('input', function (e) {
+          state.lotePortions = parseInt(e.target.value, 10) || 1;
+          renderAll();
+        });
+
+        var batchBtns = document.querySelectorAll('.batch-quick-btn');
+        for (var b = 0; b < batchBtns.length; b++) {
+          batchBtns[b].addEventListener('click', function () {
+            var val = Number(this.getAttribute('data-batch'));
+            state.lotePortions = val;
+            document.getElementById('lote-portions').value = val;
+            renderAll();
+          });
+        }
+
+        document.getElementById('lote-extra-cost').addEventListener('input', function (e) {
+          state.loteExtraCost = parseFloat(e.target.value) || 0;
+          renderAll();
+        });
+
+        document.getElementById('lote-margin-slider').addEventListener('input', function (e) {
+          state.loteMarginPct = parseInt(e.target.value, 10) || 50;
+          renderAll();
+        });
+
+        // Editable ingredient price per kg inside Marmita & Lote shopping list
+        document.getElementById('shopping-list').addEventListener('input', function (e) {
+          var target = e.target;
+          if (!target || !target.classList || !target.classList.contains('shopping-price-input')) return;
+          var fId = target.getAttribute('data-price-food-id');
+          var parsed = parseFloat(target.value);
+          var cleanVal = isNaN(parsed) ? 0 : Math.max(0, parsed);
+          syncFoodPriceInMarmita(fId, cleanVal);
+          renderLote();
+          renderConversao();
+        });
+
+        // Restore default prices button
+        document.getElementById('restore-default-prices-btn').addEventListener('click', function () {
+          for (var i = 0; i < FOODS.length; i++) {
+            var defPrice = typeof FOODS[i].defaultCostPerKg === 'number' ? FOODS[i].defaultCostPerKg : FOODS[i].costPerKg;
+            syncFoodPriceInMarmita(FOODS[i].id, defPrice);
+          }
+          state.loteExtraCost = 2.50;
+          document.getElementById('lote-extra-cost').value = '2.50';
+          renderAll();
+          showToast('Preços padrão restaurados!');
+        });
+
+        // Label controls
+        document.getElementById('label-product-name').addEventListener('input', renderEtiqueta);
+        document.getElementById('label-expiry').addEventListener('input', renderEtiqueta);
+        document.getElementById('print-label-btn').addEventListener('click', function () { window.print(); });
+
+        // Bottom nav
+        var navBtns = document.querySelectorAll('.nav-btn');
+        for (var n = 0; n < navBtns.length; n++) {
+          navBtns[n].addEventListener('click', function () {
+            switchTab(this.getAttribute('data-tab'));
+          });
+        }
+
+        // Feedback Modal
+        var modal = document.getElementById('feedback-modal');
+        var formView = document.getElementById('feedback-form-view');
+        var thanksView = document.getElementById('feedback-thanks-view');
+
+        function openModal() {
+          formView.classList.remove('hidden');
+          thanksView.classList.add('hidden');
+          modal.classList.remove('hidden');
+        }
+        function closeModal() { modal.classList.add('hidden'); }
+
+        document.getElementById('open-feedback-top').addEventListener('click', openModal);
+        document.getElementById('open-feedback-clinical').addEventListener('click', openModal);
+        document.getElementById('close-feedback-modal').addEventListener('click', closeModal);
+        modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+
+        var ratingBtns = document.querySelectorAll('.rating-btn');
+        for (var r = 0; r < ratingBtns.length; r++) {
+          ratingBtns[r].addEventListener('click', function () {
+            state.feedbackRating = this.getAttribute('data-rating');
+            for (var rr = 0; rr < ratingBtns.length; rr++) {
+              ratingBtns[rr].classList.remove('ring-2', 'ring-emerald-500', 'bg-emerald-50');
+            }
+            this.classList.add('ring-2', 'ring-emerald-500', 'bg-emerald-50');
+          });
+        }
+
+        document.getElementById('submit-feedback-btn').addEventListener('click', function () {
+          formView.classList.add('hidden');
+          thanksView.classList.remove('hidden');
+          document.getElementById('feedback-text').value = '';
+          setTimeout(function () {
+            closeModal();
+            showToast('Obrigado por testar o NutriPeso!');
+          }, 1500);
+        });
+      }
+
+      var initialized = false;
+      function startApp() {
+        if (initialized) return;
+        initialized = true;
+        bindEvents();
+        renderAll();
+      }
+
+      // Initialize immediately at end of body + fallback on DOMContentLoaded for iOS/Safari
+      startApp();
+      document.addEventListener('DOMContentLoaded', startApp);
+    })();
+  </script>
+</body>
+</html>
